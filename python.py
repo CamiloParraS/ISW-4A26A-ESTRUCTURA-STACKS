@@ -9,6 +9,7 @@ class Notification:
 class NotificationTray:
     def __init__(self):
         self.stack = []
+        self.history = []
 
     def push(self, app):
         notification = Notification(app)
@@ -16,20 +17,21 @@ class NotificationTray:
         print(f" + New notification: {notification}")
 
     def dismiss(self):
-        if self.is_empty():
+        if not self.stack:
             print("  No notifications to dismiss.")
             return
         dismissed = self.stack.pop()
+        self.history.append(dismissed)
         print(f"Dismissed: {dismissed}")
 
     def peek(self):
-        if self.is_empty():
+        if not self.stack:
             print("No notifications")
             return
         print(f"Latest: {self.stack[-1]}")
 
     def show_all(self):
-        if self.is_empty():
+        if not self.stack:
             print("Tray is empty.")
             return
         print(f"Notification Tray ({len(self.stack)})")
@@ -37,8 +39,13 @@ class NotificationTray:
             print(f"    {notification}")
         print("  " + "-" * 30)
 
-    def is_empty(self):
-        return len(self.stack) == 0
+    def undo_dismiss(self):
+        if not self.history:
+            print(" Nothing to Undo")
+            return
+        last_dismissed = self.history.pop()
+        self.stack.append(last_dismissed)
+        print(f"  + Restored: {last_dismissed}")
 
 
 def menu():
@@ -48,6 +55,7 @@ def menu():
         "2": "Dismiss latest",
         "3": "Peek at latest",
         "4": "Show all",
+        "5": "Undo Dismiss",
         "6": "Exit",
     }
 
@@ -73,6 +81,9 @@ def menu():
 
         elif choice == "4":
             tray.show_all()
+
+        elif choice == "5":
+            tray.undo_dismiss()
 
         elif choice == "6":
             print("\nGubie")
